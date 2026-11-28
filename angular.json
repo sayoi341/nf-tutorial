@@ -62,6 +62,18 @@
           },
           "configurations": {
             "production": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "projects/shell/public",
+                  "ignore": ["federation.manifest.json"]
+                },
+                {
+                  "glob": "federation.manifest.json",
+                  "input": "projects/shell/deploy",
+                  "output": "/"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -109,19 +121,19 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-architects/native-federation:build",
+          "builder": "@angular-architects/native-federation:remote",
+          "options": {
+            "tsConfig": "projects/mfe1/deploy/tsconfig.federation.json"
+          },
           "configurations": {
             "production": {
-              "target": "mfe1:esbuild:production"
+              "optimization": true
             },
             "development": {
-              "target": "mfe1:esbuild:development",
-              "dev": true
+              "dev": true,
+              "optimization": false,
+              "sourceMap": true
             }
-          },
-          "options": {
-            "tsConfig": "projects/mfe1/tsconfig.federation.json",
-            "cacheExternalArtifacts": true
           },
           "defaultConfiguration": "production"
         },
@@ -138,7 +150,10 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "mfe1:esbuild:development"
+          }
         },
         "esbuild": {
           "builder": "@angular/build:application",

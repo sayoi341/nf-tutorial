@@ -64,15 +64,29 @@ pnpm ng generate --help
 
 ## Building
 
-To build the project run:
+Build both production artifacts from the workspace root.
 
 ```bash
-pnpm --filter @mf-tutorial/shell build
-pnpm --filter @mf-tutorial/mfe1 build
+pnpm build
 ```
 
-These scripts build production artifacts into root `dist/shell` and `dist/mfe1`.
-Root `pnpm build` builds both apps; `pnpm watch` watches both in parallel.
+Publish the two directories on the same origin.
+
+| URL path | Publish directory    | Contents                                                        |
+| -------- | -------------------- | --------------------------------------------------------------- |
+| `/`      | `dist/shell/browser` | Shell application, federation manifest, and shared dependencies |
+| `/mfe1/` | `dist/mfe1/browser`  | Exposed component and Native Federation metadata                |
+
+The production manifest points to `/mfe1/remoteEntry.json`. The remote treats
+shared dependencies such as Angular, RxJS and tslib as externals. The shell's
+import map resolves those imports to files served from the shell directory. Publish
+the shell and remote from the same workspace build so those dependencies stay aligned.
+Configure the shell's SPA fallback to serve `index.html` for routes such as
+`/flights`, and serve `/mfe1/` as static files.
+
+Use `pnpm --filter @mf-tutorial/shell build` or `pnpm --filter @mf-tutorial/mfe1 build`
+to build one artifact. `pnpm watch` watches both builds in parallel. Use `pnpm start`
+for the local development servers, including the standalone mfe1 preview on port 4201.
 
 ## Running unit tests
 
