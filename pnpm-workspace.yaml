@@ -1,12 +1,14 @@
 packages:
   - projects/shell
   - projects/mfe1
+  - projects/shared-service
 
 # Angular's virtual polyfills and Native Federation's artifact resolver use the
 # Angular workspace root. Expose only these shared app runtimes there; their
 # dependency declarations and federation sharing still belong to each app.
 publicHoistPattern:
   - '@angular/*'
+  - '@mf-tutorial/shared-service'
   - rxjs
   - tslib
   - es-module-shims

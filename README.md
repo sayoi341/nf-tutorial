@@ -11,13 +11,14 @@ Then install dependencies using the committed lockfile:
 pnpm install --frozen-lockfile
 ```
 
-This repository contains two pnpm workspace packages: `@mf-tutorial/shell` in
-`projects/shell` and `@mf-tutorial/mfe1` in `projects/mfe1`. App runtime dependencies
+This repository contains three pnpm workspace packages: `@mf-tutorial/shell` in
+`projects/shell`, `@mf-tutorial/mfe1` in `projects/mfe1`, and
+`@mf-tutorial/shared-service` in `projects/shared-service`. App runtime dependencies
 belong to each package; shared Angular CLI, builders, TypeScript and test tools
 remain at the root. There is one root `pnpm-lock.yaml` and one root `angular.json`.
 
 To install for one app plus shared root tooling, use
-`pnpm --filter mf-tutorial --filter @mf-tutorial/shell install --frozen-lockfile`
+`pnpm --filter mf-tutorial --filter @mf-tutorial/shell... install --frozen-lockfile`
 (replace the shell package with `@mf-tutorial/mfe1` for the remote).
 
 ## Development server
@@ -47,6 +48,35 @@ The workspace's targeted `publicHoistPattern` makes Angular runtimes, RxJS, tsli
 and es-module-shims visible to the existing builders that resolve from the root.
 Their dependency declarations remain in the app packages; avoid divergent Angular
 versions because these root-based builders use one shared runtime installation.
+
+## Shared Angular service
+
+Both apps depend on `@mf-tutorial/shared-service` using `workspace:*`, so pnpm
+links the local package rather than fetching it from a registry.
+
+```ts
+import { inject } from '@angular/core';
+import { SharedService } from '@mf-tutorial/shared-service';
+
+const shared = inject(SharedService); // inside an Angular injection context
+shared.increment();
+console.log(shared.count());
+```
+
+`pnpm --filter @mf-tutorial/shared-service build` runs `ngc` directly, producing
+partial Angular ESM and declarations in `projects/shared-service/dist`. Package
+exports resolve those artifacts; no TypeScript path alias is required. App
+start/serve/build/watch/test scripts compile the package before running Angular.
+For library edits during development, also run
+`pnpm --filter @mf-tutorial/shared-service watch` in another terminal.
+
+Open `/flights` in the shell: both components show **Shared count**. Use
+**Increment from Shell** or **Increment from Flights** to update both counters.
+The development federation configs discover the dependency from each app's manifest
+and share it as a singleton; `providedIn: 'root'` supplies one instance within
+the shell's Angular injector. Opening mfe1 on port 4201 separately creates its
+own application and counter. The targeted public hoist also exposes this package
+to the federation resolver that starts at the Angular workspace root.
 
 ## Code scaffolding
 
@@ -101,7 +131,7 @@ pnpm --filter @mf-tutorial/mfe1 test --watch=false
 
 No end-to-end test runner is configured. To check federation manually, start both
 apps with `pnpm start`, open the shell, and follow **Flights**. The remote should
-render `Hello, mfe1` below the shell header; a direct reload of `/flights` should
+render the **Flights** panel beside the shell counter (stacked on narrow screens); a direct reload of `/flights` should
 also work.
 
 ## Additional Resources

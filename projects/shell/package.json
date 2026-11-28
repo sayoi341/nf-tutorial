@@ -3,11 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "start": "ng serve shell",
-    "serve": "ng serve shell",
-    "build": "ng build shell --configuration production",
-    "watch": "ng build shell --watch --configuration development",
-    "test": "ng test shell"
+    "start": "pnpm --filter @mf-tutorial/shared-service build && ng serve shell",
+    "serve": "pnpm --filter @mf-tutorial/shared-service build && ng serve shell",
+    "build": "pnpm --filter @mf-tutorial/shared-service build && ng build shell --configuration production",
+    "watch": "pnpm --filter @mf-tutorial/shared-service build && ng build shell --watch --configuration development",
+    "test": "pnpm --filter @mf-tutorial/shared-service build && ng test shell"
   },
   "dependencies": {
     "@angular/common": "^22.3.0",
@@ -19,6 +19,7 @@
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "es-module-shims": "^2.8.0",
-    "@angular-architects/native-federation": "^22.2.5"
+    "@angular-architects/native-federation": "^22.2.5",
+    "@mf-tutorial/shared-service": "workspace:*"
   }
 }

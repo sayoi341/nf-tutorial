@@ -1,10 +1,44 @@
-<header>
-  <h1>Hello, {{ title() }}</h1>
-  <nav aria-label="Main navigation">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Home</a>
-    <a routerLink="/flights" routerLinkActive="active" ariaCurrentWhenActive="page">Flights</a>
-  </nav>
-</header>
-<main>
-  <router-outlet />
-</main>
+<div class="workspace">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Federation Lab home"
+      ><span class="brand-mark" aria-hidden="true">f.</span>Federation Lab</a
+    >
+    <nav aria-label="Main navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        >Home</a
+      >
+      <a routerLink="/flights" routerLinkActive="active" ariaCurrentWhenActive="page">Flights</a>
+    </nav>
+  </header>
+  <main>
+    <div class="page-heading">
+      <p class="eyebrow">ANGULAR · NATIVE FEDERATION</p>
+      <h1>{{ title() }}</h1>
+    </div>
+    <div class="lab-layout">
+      <section class="counter-panel" aria-labelledby="shell-heading">
+        <p class="eyebrow">Shell / Host</p>
+        <h2 id="shell-heading">One shared signal.</h2>
+        <p class="counter-description">A little interaction that connects the whole workspace.</p>
+        <div class="count-block">
+          <span id="shell-count-label">Shared count</span
+          ><strong aria-live="polite" aria-atomic="true" aria-labelledby="shell-count-label">{{
+            shared.count()
+          }}</strong>
+        </div>
+        <button type="button" (click)="shared.increment()">Increment from Shell</button>
+        <p class="counter-note">
+          Open Flights and try either counter.<br />Both views follow the same value.
+        </p>
+        <div class="signal-art" aria-hidden="true">
+          <span>Shell</span><b>↔</b><span>Shared signal</span><b>↔</b><span>mfe1</span>
+        </div>
+      </section>
+      <div class="route-panel"><router-outlet /></div>
+    </div>
+  </main>
+</div>

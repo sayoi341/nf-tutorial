@@ -1,0 +1,21 @@
+{
+  "name": "@mf-tutorial/shared-service",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "ngc -p tsconfig.lib.json",
+    "watch": "ngc -p tsconfig.lib.json --watch"
+  },
+  "peerDependencies": { "@angular/core": "^22.3.0" },
+  "dependencies": { "tslib": "^2.3.0" }
+}
