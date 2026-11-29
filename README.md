@@ -1,4 +1,4 @@
-# MfTutorial — pnpm workspace
+# MfTutorial — pnpm + Nx workspace
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
@@ -66,7 +66,8 @@ console.log(shared.count());
 `pnpm --filter @mf-tutorial/shared-service build` runs `ngc` directly, producing
 partial Angular ESM and declarations in `projects/shared-service/dist`. Package
 exports resolve those artifacts; no TypeScript path alias is required. App
-start/serve/build/watch/test scripts compile the package before running Angular.
+start/serve/watch/test scripts compile the package before running Angular.
+Production build scripts use the Nx dependency graph to compile it once.
 For library edits during development, also run
 `pnpm --filter @mf-tutorial/shared-service watch` in another terminal.
 
@@ -99,6 +100,28 @@ Build both production artifacts from the workspace root.
 ```bash
 pnpm build
 ```
+
+Nx 24.1.0 orchestrates the existing Angular CLI / Native Federation builders;
+Angular configuration and runtime sharing are unchanged. `pnpm build` runs both
+apps and schedules `shared-service:build` once through `dependsOn: ["^build"]`.
+Direct builds such as `pnpm --filter @mf-tutorial/mfe1 build` also use Nx and build
+the dependency first. Start, watch and test commands remain available.
+
+`pnpm graph` displays the package graph: `shell -> shared-service` and
+`mfe1 -> shared-service`, inferred from their `workspace:*` dependencies.
+`pnpm exec nx show projects --affected --base=master --head=HEAD` previews changes;
+`pnpm build:affected --base=master --head=HEAD` builds affected projects. Use real
+base/head revisions with fetched Git history. An mfe1-only edit affects mfe1;
+a shared-service edit affects both apps and the library.
+
+Each build caches only its own output: `dist/shell`, `dist/mfe1`, or
+`projects/shared-service/dist`. Production inputs exclude test specs, test config
+and generated library output, and include dependency sources, root Angular / TS /
+workspace / lock configuration, installed dependencies, Node versions / OS /
+architecture, pnpm version, and build environment variables declared in `nx.json`.
+Add any future build-time environment variable there before using it. Pages base
+path rewriting runs after the build and is never cached as an app build.
+`pnpm exec nx reset` clears local Nx state; `--skip-nx-cache` forces a build.
 
 Publish the two directories on the same origin.
 
@@ -173,3 +196,60 @@ also work.
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## CI and task cache
+
+Pull request CI checks out the PR head with full history and compares the PR base
+SHA with the head SHA. It restores only the production cache written by the
+master Pages workflow; PR jobs never save that namespace. With no trusted cache,
+CI bootstraps both production builds, then runs affected builds (normally cache
+hits). With a warm cache it builds only affected projects. This bootstrap is
+intentional: the first PR still exercises the complete production integration.
+
+Pages keeps its push-to-master / manual triggers, default-branch guard,
+permissions and github-pages environment. It always runs
+`nx run-many -t build -p shell mfe1`, so both outputs exist even when one is
+unchanged; then the existing preparation script assembles and uploads the full
+site. No Cloudflare or external cache/release service is involved.
+
+Nx explicitly stores its task cache in `.nx/cache`. For this pinned Nx version,
+`.nx/workspace-data` also contains the local cache database, so Actions restores
+and saves both directories together. CI sets `NX_DB_NAME=nx-ci` because Nx 24.1.0
+otherwise names the database using a machine ID; this keeps the restored index
+readable on the next runner. Recheck this pinned-version detail when upgrading Nx.
+Keys separate runner OS/image, Node, pnpm,
+Nx and lockfile, with a commit suffix and a same-toolchain restore prefix.
+Only successful trusted master builds save. GitHub Actions cache branch scoping
+allows PRs to read base-branch caches without letting them replace master caches.
+See [Nx cache location](https://nx.dev/docs/kb/change-cache-location) and
+[GitHub cache access restrictions](https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows#restrictions-for-accessing-a-cache).
+
+## Site versions (Nx Release)
+
+The private root, shell, mfe1 and shared-service packages use one fixed site
+version. Nx Release updates their manifests and lockfile together, maintains the
+root `CHANGELOG.md`, and creates `site-v{version}` Git tags. There is no npm
+publication: all packages remain private and the supplied release commands
+always pass `--skip-publish`. No GitHub release or remote push is automatic.
+The standard `@nx/js` version actions handle pnpm manifests; no custom release
+script or external release automation is needed.
+
+Preview the first release from a clean checkout with fetched history:
+
+```bash
+pnpm release:dry-run 0.1.0 --first-release
+```
+
+For later releases, preview `pnpm release:dry-run patch` (or an explicit version).
+The current version comes from the last `site-v*` tag, falling back to package
+manifests for bootstrap. Explicit version choices avoid depending on a commit
+message convention. Dry run prints manifest, changelog, commit and tag operations
+without applying them, publishing packages, or pushing. Review the full output.
+
+When a maintainer intentionally performs a release, start on a clean master
+checkout, run the tests/builds, preview, then run
+`pnpm release:site 0.1.0 --first-release` (omit `--first-release` subsequently).
+That command writes versions/changelog and creates a local commit/tag; review
+those changes before manually pushing the commit and tag. The master commit
+triggers the existing Pages deployment. Release operations are separate from
+ordinary feature PRs; do not run a real release just to validate this setup.

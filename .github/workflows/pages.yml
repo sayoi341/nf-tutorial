@@ -14,6 +14,11 @@ concurrency:
 
 jobs:
   build:
+    env:
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+      # Nx 24's cache database defaults to a machine ID; use one CI name across runners.
+      NX_DB_NAME: 'nx-ci'
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     permissions:
@@ -38,10 +43,27 @@ jobs:
           enablement: false
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build shell and mfe1
-        run: |
-          pnpm --filter @mf-tutorial/shell build
-          pnpm --filter @mf-tutorial/mfe1 build
+      # Cache only trusted master builds. PR jobs restore but never save this namespace.
+      - name: Restore trusted Nx task cache
+        id: nx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .nx/cache
+            .nx/workspace-data
+          key: prod-nx-ubuntu24-node24.15.0-pnpm12.18.0-nx24.1.0-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            prod-nx-ubuntu24-node24.15.0-pnpm12.18.0-nx24.1.0-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Build or restore both production outputs
+        run: pnpm exec nx run-many -t build -p shell mfe1
+      - name: Save trusted Nx task cache
+        if: steps.nx-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .nx/cache
+            .nx/workspace-data
+          key: ${{ steps.nx-cache.outputs.cache-primary-key }}
       - name: Assemble both apps for the Pages base path
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
