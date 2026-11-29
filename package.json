@@ -6,9 +6,13 @@
     "start": "pnpm --parallel --filter \"@mf-tutorial/*\" run start",
     "start:shell": "pnpm --filter @mf-tutorial/shell start",
     "start:mfe1": "pnpm --filter @mf-tutorial/mfe1 start",
-    "build": "pnpm --filter \"@mf-tutorial/*\" run build",
+    "build": "nx run-many -t build -p shell mfe1",
     "watch": "pnpm --parallel --filter \"@mf-tutorial/*\" run watch",
-    "test": "pnpm --filter \"@mf-tutorial/*\" run test"
+    "test": "pnpm --filter \"@mf-tutorial/*\" run test",
+    "build:affected": "nx affected -t build",
+    "graph": "nx graph",
+    "release:dry-run": "nx release --dry-run --skip-publish",
+    "release:site": "nx release --skip-publish"
   },
   "private": true,
   "packageManager": "pnpm@12.18.0",
@@ -21,6 +25,11 @@
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0",
-    "@softarc/native-federation-orchestrator": "^4.10.0"
+    "@softarc/native-federation-orchestrator": "^4.10.0",
+    "nx": "24.1.0",
+    "@nx/js": "24.1.0"
+  },
+  "nx": {
+    "includedScripts": []
   }
 }

@@ -8,14 +8,37 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "ngc -p tsconfig.lib.json",
     "watch": "ngc -p tsconfig.lib.json --watch"
   },
-  "peerDependencies": { "@angular/core": "^22.3.0" },
-  "dependencies": { "tslib": "^2.3.0" }
+  "peerDependencies": {
+    "@angular/core": "^22.3.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "nx": {
+    "name": "shared-service",
+    "targets": {
+      "build": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "pnpm exec ngc -p projects/shared-service/tsconfig.lib.json"
+        },
+        "outputs": [
+          "{projectRoot}/dist"
+        ]
+      }
+    }
+  }
 }

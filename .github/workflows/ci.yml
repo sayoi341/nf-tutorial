@@ -1,0 +1,55 @@
+name: Pull request CI
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  affected-build:
+    runs-on: ubuntu-24.04
+    env:
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+      # Nx 24's cache database defaults to a machine ID; use one CI name across runners.
+      NX_DB_NAME: 'nx-ci'
+      NX_BASE: ${{ github.event.pull_request.base.sha }}
+      NX_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: '12.18.0'
+          run_install: false
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check affected comparison history
+        run: |
+          git cat-file -e "$NX_BASE^{commit}"
+          git cat-file -e "$NX_HEAD^{commit}"
+      # Cache only trusted master builds. PR jobs restore but never save this namespace.
+      - name: Restore trusted Nx task cache
+        id: nx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .nx/cache
+            .nx/workspace-data
+          key: prod-nx-ubuntu24-node24.15.0-pnpm12.18.0-nx24.1.0-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            prod-nx-ubuntu24-node24.15.0-pnpm12.18.0-nx24.1.0-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Bootstrap both apps when no trusted cache exists
+        if: steps.nx-cache.outputs.cache-matched-key == ''
+        run: pnpm exec nx run-many -t build -p shell mfe1
+      - name: Build affected projects
+        run: pnpm exec nx affected -t build --base="$NX_BASE" --head="$NX_HEAD"
