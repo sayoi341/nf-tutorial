@@ -46,7 +46,7 @@ jobs:
       # Cache only trusted master builds. PR jobs restore but never save this namespace.
       - name: Restore trusted Nx task cache
         id: nx-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             .nx/cache
@@ -58,7 +58,7 @@ jobs:
         run: pnpm exec nx run-many -t build -p shell mfe1
       - name: Save trusted Nx task cache
         if: steps.nx-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             .nx/cache
