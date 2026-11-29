@@ -118,6 +118,42 @@ Use `pnpm --filter @mf-tutorial/shell build` or `pnpm --filter @mf-tutorial/mfe1
 to build one artifact. `pnpm watch` watches both builds in parallel. Use `pnpm start`
 for the local development servers, including the standalone mfe1 preview on port 4201.
 
+## GitHub Pages
+
+In the repository's **Settings → Pages → Build and deployment**, select
+**GitHub Actions** as the source. The workflow does not change repository settings.
+Push to `master` (the default branch), or run **Deploy GitHub Pages** manually
+with the default branch selected. Other branches cannot deploy. The deployment
+job publishes the complete site and exposes its URL in the `github-pages` environment.
+
+The workflow uses Node.js 24.15.0, pnpm 12.18.0 and a frozen lockfile. Official
+[Pages actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+configure metadata, upload the artifact and deploy it. Only the deployment job
+receives Pages and OIDC write permissions; deployments run sequentially.
+
+Each run installs dependencies from the lockfile, builds both shell and mfe1,
+and assembles their outputs into a single Pages artifact.
+
+Pages assembly is separate from reusable production outputs. To reproduce it:
+
+```bash
+pnpm build
+node scripts/prepare-pages.mts /nf-tutorial
+```
+
+Publish `dist/pages` at `/nf-tutorial/`. Use `node scripts/prepare-pages.mts ""`
+for a root/custom-domain site. The workflow obtains this base path from Pages
+metadata. Assembly sets the shell's HTML base and federation manifest, copies
+the remote under `mfe1/`, and leaves `dist/shell/browser` and `dist/mfe1/browser`
+unchanged. Federation metadata's relative module/shared URLs resolve against
+their absolute entry URLs, anchored to the HTML base even on nested routes.
+
+Open `/nf-tutorial/flights/` directly or follow **Flights** to see the remote and
+the shared singleton counter. For any path without a matching static file, Pages
+serves `404.html` with HTTP 404. It contains the same shell HTML as `index.html`,
+so Angular handles the requested URL when opening a deep link or refreshing it.
+For local development or conventional production hosting, use the commands above.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
