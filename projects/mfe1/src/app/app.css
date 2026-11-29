@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  color: #172b36;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+.flights-panel {
+  min-height: 100%;
+  background: #fff;
+  border: 1px solid #dce5e2;
+  border-radius: 20px;
+  padding: 32px;
+}
+.eyebrow {
+  color: #58776e;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 750;
+  margin: 4px 0;
+}
+h1,
+h2 {
+  font-size: clamp(32px, 3.3vw, 42px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -1.4px;
+  margin: 24px 0 12px;
+}
+.intro {
+  margin: 0;
+  color: #607078;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.remote-counter {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin: 28px 0 20px;
+  padding-top: 22px;
+  border-top: 1px solid #e2e8e5;
+}
+.remote-counter > div {
+  min-width: 0;
+}
+.remote-counter div > span {
+  font-size: 14px;
+  color: #607078;
+}
+strong {
+  display: block;
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 1.2;
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.signal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #3f6a5c;
+  background: #edf6f0;
+  border-radius: 20px;
+  font-size: 12px;
+  padding: 7px 10px;
+}
+.signal-label i {
+  width: 5px;
+  height: 5px;
+  background: #358569;
+  border-radius: 50%;
+}
+button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: #173c36;
+  color: #f3faf6;
+  padding: 15px 12px;
+  font:
+    650 16px 'Segoe UI',
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+button:hover {
+  background: #285e50;
+}
+button:focus-visible {
+  outline: 3px solid #16836d;
+  outline-offset: 4px;
+}
+.explanation {
+  color: #607078;
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 16px 0 24px;
+}
+@media (max-width: 420px) {
+  .flights-panel {
+    padding: 24px;
+  }
+  .remote-counter {
+    flex-wrap: wrap;
+  }
+}
